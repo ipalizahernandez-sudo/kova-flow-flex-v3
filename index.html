@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#060913" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>Kova Flow Flex</title>
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" href="./icons/icon-192.png" />
+<style>
+  :root {
+    --bg: #060913;
+    --glass: rgba(17, 24, 39, 0.72);
+    --glass-strong: rgba(30, 41, 59, 0.84);
+    --border: rgba(255, 255, 255, 0.16);
+    --text: #f8fafc;
+    --muted: #cbd5e1;
+    --emerald: #34d399;
+    --orange: #fb923c;
+    --purple: #c084fc;
+    --cyan: #38bdf8;
+    --danger: #f87171;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(168, 85, 247, 0.24), transparent 36%),
+      radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.20), transparent 38%),
+      radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.18), transparent 42%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  }
+  .app-shell {
+    width: 100%; height: 100dvh; overflow: hidden;
+    padding: calc(10px + env(safe-area-inset-top)) clamp(10px, 3.5vw, 24px) calc(10px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column;
+  }
+  .app-inner {
+    width: 100%; max-width: 760px; margin: 0 auto;
+    height: 100%; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-shrink: 0; }
+  h1 {
+    margin: 0; font-size: clamp(18px, 3vw, 24px); font-weight: 800;
+    background: linear-gradient(90deg, #ffffff, #e879f9, #38bdf8, #34d399);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 5px 11px; border-radius: 999px;
+    background: rgba(192, 132, 252, 0.18); border: 1px solid rgba(232, 121, 249, 0.4); color: #fae8ff;
+  }
+  .glass-card {
+    background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: 16px;
+  }
+  .rule-box { padding: 10px 13px; margin-bottom: 10px; flex-shrink: 0; }
+  .rule-labels { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+  .lbl-save { color: var(--emerald); }
+  .lbl-spend { color: var(--orange); }
+  .rule-bar { height: 9px; border-radius: 999px; overflow: hidden; display: flex; background: rgba(255, 255, 255, 0.08); }
+  .bar-save { width: 70%; background: linear-gradient(90deg, #059669, #10b981, #34d399); transition: width 0.2s ease; }
+  .bar-spend { width: 30%; background: linear-gradient(90deg, #ea580c, #f97316, #fb923c); transition: width 0.2s ease; }
+  .rule-controls {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 12px; color: var(--muted);
+  }
+  .rule-presets { display: flex; gap: 6px; }
+  .preset-btn {
+    padding: 4px 9px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--glass-strong); color: #fff; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .preset-btn.active { border-color: var(--cyan); background: rgba(56, 189, 248, 0.25); }
+  .slider-wrap { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 150px; }
+  input[type="range"] { flex: 1; accent-color: var(--emerald); cursor: pointer; }
+
+  .views { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 8px; -webkit-overflow-scrolling: touch; }
+  .section-label { display: block; margin-top: 10px; margin-bottom: 5px; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .chip-group-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .chip-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .chip {
+    display: flex; align-items: center; justify-content: center; gap: 5px; padding: 10px 6px;
+    border-radius: 13px; border: 1px solid var(--border); background: var(--glass-strong);
+    color: #f8fafc; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .chip.active-ingreso { background: rgba(16, 185, 129, 0.35); border-color: var(--emerald); }
+  .chip.active-egreso { background: rgba(249, 115, 22, 0.35); border-color: var(--orange); }
+  .chip.active-traspaso { background: rgba(56, 189, 248, 0.32); border-color: var(--cyan); }
+  .chip.active-wallet { background: rgba(56, 189, 248, 0.32); border-color: var(--cyan); }
+  .chip.active-cash { background: rgba(52, 211, 153, 0.30); border-color: var(--emerald); }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  @media (min-width: 620px) { .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  select, input[type="text"], input[type="number"] {
+    width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border);
+    background: rgba(11, 17, 32, 0.9); color: var(--text); font-size: 14px; outline: none;
+  }
+  .money-wrap { position: relative; }
+  .money-prefix { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-weight: 800; color: var(--emerald); }
+  #monto { padding-left: 36px; font-size: 16px; font-weight: 800; }
+  .hidden { display: none !important; }
+
+  .btn-save {
+    width: 100%; margin-top: 14px; padding: 13px; border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 15px; background: linear-gradient(135deg, #a855f7, #ec4899 55%, #f97316);
+    color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
+  }
+  .btn-save.mode-ingreso { background: linear-gradient(135deg, #059669, #10b981, #34d399); color: #04130d; }
+  .btn-save.mode-egreso { background: linear-gradient(135deg, #ea580c, #f97316, #fb923c); color: #1b0a02; }
+  .btn-save.mode-traspaso { background: linear-gradient(135deg, #0284c7, #38bdf8, #a855f7); color: #fff; }
+  .btn-install {
+    width: 100%; margin-top: 8px; padding: 10px; border-radius: 13px;
+    border: 1px solid rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.14);
+    color: #e0f2fe; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .msg { margin-top: 9px; padding: 9px 12px; border-radius: 11px; font-size: 12.5px; font-weight: 700; text-align: center; display: none; }
+  .msg.show { display: block; }
+  .msg.ok { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.4); }
+  .msg.err { background: rgba(248, 113, 113, 0.22); color: #fecaca; border: 1px solid rgba(248, 113, 113, 0.4); }
+
+  .hero-balance { padding: 13px 15px; margin-bottom: 8px; background: linear-gradient(135deg, rgba(168, 85, 247, 0.26), rgba(56, 189, 248, 0.16)); }
+  .hero-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+  .hero-amount { font-size: clamp(24px, 5vw, 32px); font-weight: 900; margin-top: 3px; }
+  .hero-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .split-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .split-card { padding: 10px 12px; }
+  .split-card span { display: block; font-size: 11.5px; color: var(--muted); }
+  .split-card strong { display: block; font-size: 17px; margin-top: 2px; }
+  .wallet-amt { color: var(--cyan); }
+  .cash-amt { color: var(--emerald); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .kpi { padding: 10px; }
+  .kpi span { display: block; font-size: 11px; color: var(--muted); }
+  .kpi strong { font-size: 14px; margin-top: 2px; display: block; }
+  .filter-row { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .pill {
+    flex: 1; min-width: 74px; padding: 7px 8px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--glass); color: var(--muted); font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .pill.active { background: rgba(192, 132, 252, 0.25); color: #fff; border-color: var(--purple); }
+  .tx-list { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+  .tx-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; }
+  .tx-title { font-size: 13px; font-weight: 800; }
+  .tx-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .tx-right { display: flex; align-items: center; gap: 7px; }
+  .amt-in { color: var(--emerald); font-weight: 800; font-size: 13.5px; white-space: nowrap; }
+  .amt-out { color: var(--orange); font-weight: 800; font-size: 13.5px; white-space: nowrap; }
+  .amt-tr { color: var(--cyan); font-weight: 800; font-size: 13.5px; white-space: nowrap; }
+  .btn-del { border: 1px solid rgba(248, 113, 113, 0.35); background: rgba(248, 113, 113, 0.16); color: #fecaca; border-radius: 9px; padding: 5px 8px; cursor: pointer; }
+  .tools-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .btn-sec { padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--glass-strong); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; }
+  .btn-danger { border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
+
+  .bottom-nav {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+    padding: 8px; margin-top: 8px; flex-shrink: 0;
+  }
+  .nav-btn {
+    padding: 11px; border-radius: 12px; border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.06); color: var(--muted); font-size: 13.5px; font-weight: 800; cursor: pointer;
+  }
+  .nav-btn.active { background: linear-gradient(135deg, rgba(168, 85, 247, 0.38), rgba(56, 189, 248, 0.28)); color: #fff; border-color: rgba(255, 255, 255, 0.25); }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 50; background: rgba(2, 6, 23, 0.78);
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+  }
+  .modal-card { width: 100%; max-width: 380px; padding: 18px; background: #0f172a; border: 1px solid rgba(248, 113, 113, 0.45); border-radius: 18px; }
+  .modal-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  .btn-cancel { padding: 10px; border-radius: 11px; border: 1px solid var(--border); background: rgba(255,255,255,0.08); color: #fff; font-weight: 700; cursor: pointer; }
+  .btn-confirm-del { padding: 10px; border-radius: 11px; border: none; background: #dc2626; color: #fff; font-weight: 800; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="app-inner">
+    <header class="header">
+      <h1>✨ Kova Flow Flex</h1>
+      <span class="badge" id="ruleBadge">70/30</span>
+    </header>
+
+    <div class="glass-card rule-box">
+      <div class="rule-labels">
+        <span class="lbl-save" id="lblSave">🛡️ 70% Ahorro</span>
+        <span class="lbl-spend" id="lblSpend">🔥 30% Gasto</span>
+      </div>
+      <div class="rule-bar"><div class="bar-save" id="barSave"></div><div class="bar-spend" id="barSpend"></div></div>
+      <div class="rule-controls">
+        <div class="rule-presets">
+          <button type="button" class="preset-btn" data-save="70">70/30</button>
+          <button type="button" class="preset-btn" data-save="60">60/40</button>
+          <button type="button" class="preset-btn" data-save="50">50/50</button>
+        </div>
+        <div class="slider-wrap">
+          <span>Ahorro:</span>
+          <input type="range" id="ruleSlider" min="0" max="100" step="5" value="70" />
+          <strong id="rulePctText">70%</strong>
+        </div>
+      </div>
+    </div>
+
+    <main class="views">
+      <section id="viewRegistrar">
+        <form id="txForm" class="glass-card" style="padding: 14px;" novalidate>
+          <div class="grid-2">
+            <div>
+              <label class="section-label" for="mes">📅 Mes (Automático)</label>
+              <select id="mes">
+                <option>Enero</option><option>Febrero</option><option>Marzo</option><option>Abril</option>
+                <option>Mayo</option><option>Junio</option><option>Julio</option><option>Agosto</option>
+                <option>Septiembre</option><option>Octubre</option><option>Noviembre</option><option>Diciembre</option>
+              </select>
+            </div>
+            <div>
+              <label class="section-label" for="comercio">🏷️ Nota o lugar (opcional)</label>
+              <input type="text" id="comercio" placeholder="Ej. Retiro Yape, Plaza Vea, U..." />
+            </div>
+          </div>
+
+          <span class="section-label">⚡ Movimiento a registrar</span>
+          <div class="chip-group-3">
+            <button type="button" class="chip" id="chipIngreso" data-tipo="Ingreso">💚 Ingreso</button>
+            <button type="button" class="chip" id="chipEgreso" data-tipo="Egreso">🧡 Egreso</button>
+            <button type="button" class="chip" id="chipTraspaso" data-tipo="Traspaso">⇄ Mover</button>
+          </div>
+          <input type="hidden" id="tipo" value="Ingreso" />
+
+          <div id="bloqueMedioNormal">
+            <span class="section-label">💳 Medio de registro</span>
+            <div class="chip-group">
+              <button type="button" class="chip active-wallet" id="chipWallet" data-medio="Billetera digital">📱 Billetera digital</button>
+              <button type="button" class="chip" id="chipCash" data-medio="Efectivo">💵 Efectivo</button>
+            </div>
+            <input type="hidden" id="medio" value="Billetera digital" />
+          </div>
+
+          <div id="bloqueTraspaso" class="hidden">
+            <span class="section-label">⇄ Dirección (no cuenta como ingreso ni egreso)</span>
+            <div class="chip-group">
+              <button type="button" class="chip active-traspaso" id="dirToCash" data-dir="wallet_to_cash">📱 → 💵 Retirar</button>
+              <button type="button" class="chip" id="dirToWallet" data-dir="cash_to_wallet">💵 → 📱 Depositar</button>
+            </div>
+            <input type="hidden" id="traspasoDir" value="wallet_to_cash" />
+          </div>
+
+          <div id="bloqueIngreso">
+            <label class="section-label" for="origenIngreso">📥 Origen del ingreso</label>
+            <select id="origenIngreso">
+              <option value="Trabajo">💼 Trabajo</option><option value="Lucero">✨ Lucero</option>
+              <option value="Dante">⚡ Dante</option><option value="Otro">🔮 Otro</option>
+            </select>
+          </div>
+
+          <div id="bloqueEgreso" class="hidden">
+            <label class="section-label" for="categoriaEgreso">📤 Origen del egreso</label>
+            <select id="categoriaEgreso">
+              <option value="Telefonía Móvil">📱 Telefonía Móvil</option><option value="Tienda/Supermercado">🛒 Tienda/Supermercado</option>
+              <option value="Transporte">🚗 Transporte</option><option value="Público">🚌 Público</option>
+              <option value="Transporte Público (Universitario)">🎓 Transporte Público (Universitario)</option>
+              <option value="Taxis">🚕 Taxis</option><option value="Salidas a Comer">🍽️ Salidas a Comer</option>
+              <option value="Deporte">🏋️ Deporte</option><option value="Vida Nocturna">🌃 Vida Nocturna</option>
+              <option value="Barbería">💈 Barbería</option><option value="Gastos Universitarios">📚 Gastos Universitarios</option>
+            </select>
+          </div>
+
+          <div id="bloqueOtro" class="hidden">
+            <label class="section-label" for="detalleOtro">✏️ Especifica el origen</label>
+            <input type="text" id="detalleOtro" placeholder="Ej. Bono, freelance, regalo..." />
+          </div>
+
+          <label class="section-label" for="monto">💰 Monto (S/)</label>
+          <div class="money-wrap">
+            <span class="money-prefix">S/</span>
+            <input type="number" id="monto" step="0.01" min="0.01" placeholder="0.00" />
+          </div>
+
+          <button id="btnGuardar" class="btn-save mode-ingreso" type="submit">💾 Guardar movimiento</button>
+          <button id="btnInstall" class="btn-install hidden" type="button">📲 Instalar Kova Flow Flex</button>
+          <div id="msg" class="msg"></div>
+        </form>
+      </section>
+
+      <section id="viewDetalle" class="hidden">
+        <div class="glass-card hero-balance">
+          <div class="hero-top"><span>💎 Dinero disponible total</span><span>Total real</span></div>
+          <div class="hero-amount" id="totalDisponible">S/ 0.00</div>
+          <div class="hero-sub" id="totalResumenSub">Ingresos totales: S/ 0.00 • Egresos totales: S/ 0.00</div>
+        </div>
+        <div class="split-grid">
+          <div class="glass-card split-card"><span>📱 Billetera digital</span><strong class="wallet-amt" id="saldoWallet">S/ 0.00</strong></div>
+          <div class="glass-card split-card"><span>💵 Efectivo</span><strong class="cash-amt" id="saldoCash">S/ 0.00</strong></div>
+        </div>
+        <label class="section-label" for="mesFiltro">🗓️ Resumen del mes</label>
+        <select id="mesFiltro">
+          <option>Enero</option><option>Febrero</option><option>Marzo</option><option>Abril</option>
+          <option>Mayo</option><option>Junio</option><option>Julio</option><option>Agosto</option>
+          <option>Septiembre</option><option>Octubre</option><option>Noviembre</option><option>Diciembre</option>
+        </select>
+        <div class="kpi-grid">
+          <div class="glass-card kpi"><span>💚 Ingresos</span><strong id="kpiIng" style="color:var(--emerald)">S/ 0.00</strong></div>
+          <div class="glass-card kpi"><span>🧡 Egresos</span><strong id="kpiEgr" style="color:var(--orange)">S/ 0.00</strong></div>
+          <div class="glass-card kpi"><span id="lblKpiSave">🛡️ Meta ahorro</span><strong id="kpiAhorro">S/ 0.00</strong></div>
+          <div class="glass-card kpi"><span id="lblKpiSpend">🔥 Tope gasto</span><strong id="kpiTope">S/ 0.00</strong></div>
+        </div>
+        <div class="filter-row">
+          <button type="button" class="pill active" data-filtro="Todos">✨ Todos</button>
+          <button type="button" class="pill" data-filtro="Ingreso">💚 Ingresos</button>
+          <button type="button" class="pill" data-filtro="Egreso">🧡 Egresos</button>
+          <button type="button" class="pill" data-filtro="Traspaso">⇄ Movimientos</button>
+          <button type="button" class="pill" data-filtro="Billetera digital">📱 Billetera</button>
+          <button type="button" class="pill" data-filtro="Efectivo">💵 Efectivo</button>
+        </div>
+        <div id="txList" class="tx-list"></div>
+        <div class="tools-row">
+          <button type="button" class="btn-sec" id="btnExport">📊 Exportar mes (.xls)</button>
+          <button type="button" class="btn-sec btn-danger" id="btnClearMes">🧹 Limpiar mes</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="glass-card bottom-nav" aria-label="Navegación">
+      <button type="button" class="nav-btn active" id="tabRegistrar">➕ Registro</button>
+      <button type="button" class="nav-btn" id="tabDetalle">📊 Detalles</button>
+    </nav>
+  </div>
+</div>
+
+<div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h3 id="modalTitle">⚠️ Confirmar acción</h3>
+    <p id="modalText">¿Seguro que deseas continuar?</p>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" id="modalCancel">Cancelar</button>
+      <button type="button" class="btn-confirm-del" id="modalConfirm">Sí, eliminar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const STORAGE_KEY = 'kova_flow_flex_tx_v3';
+  const RULES_KEY = 'kova_flow_flex_rules_v3';
+  const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const mesActual = MESES[new Date().getMonth()];
+  const $ = (id) => document.getElementById(id);
+
+  const mesEl = $('mes'), mesFiltroEl = $('mesFiltro');
+  mesEl.value = mesActual; mesFiltroEl.value = mesActual;
+
+  const tipoEl = $('tipo'), medioEl = $('medio'), traspasoDirEl = $('traspasoDir');
+  const origenEl = $('origenIngreso'), catEl = $('categoriaEgreso'), otroEl = $('detalleOtro');
+  const msgEl = $('msg'), btnGuardar = $('btnGuardar'), txListEl = $('txList');
+  const ruleSlider = $('ruleSlider'), rulePctText = $('rulePctText'), ruleBadge = $('ruleBadge');
+
+  let pendingAction = null, filtroActivo = 'Todos';
+
+  function leerTx() { try { const r = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); return Array.isArray(r) ? r : []; } catch { return []; } }
+  function guardarTx(items) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch {} }
+  function leerReglas() { try { return JSON.parse(localStorage.getItem(RULES_KEY) || '{}') || {}; } catch { return {}; } }
+  function getReglaMes(mes) { const v = Number(leerReglas()[mes]); const save = Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : 70; return { save, spend: 100 - save }; }
+  function setReglaMes(mes, pct) { try { const m = leerReglas(); m[mes] = Math.max(0, Math.min(100, Number(pct))); localStorage.setItem(RULES_KEY, JSON.stringify(m)); } catch {} }
+  function fmt(n) { return 'S/ ' + Number(n || 0).toFixed(2); }
+  function mostrarMsg(texto, tipo) { msgEl.textContent = texto; msgEl.className = 'msg show ' + tipo; }
+
+  function abrirConfirmacion(t, txt, fn) { $('modalTitle').textContent = t; $('modalText').textContent = txt; pendingAction = fn; $('confirmModal').classList.remove('hidden'); }
+  function cerrarConfirmacion() { pendingAction = null; $('confirmModal').classList.add('hidden'); }
+  $('modalCancel').addEventListener('click', cerrarConfirmacion);
+  $('modalConfirm').addEventListener('click', () => { const fn = pendingAction; cerrarConfirmacion(); if (fn) fn(); });
+
+  function cambiarTab(tab) {
+    const esReg = tab === 'registrar';
+    $('viewRegistrar').classList.toggle('hidden', !esReg);
+    $('viewDetalle').classList.toggle('hidden', esReg);
+    $('tabRegistrar').classList.toggle('active', esReg);
+    $('tabDetalle').classList.toggle('active', !esReg);
+    if (!esReg) renderDetalle(); else renderRegla(mesEl.value);
+  }
+  $('tabRegistrar').addEventListener('click', () => cambiarTab('registrar'));
+  $('tabDetalle').addEventListener('click', () => cambiarTab('detalle'));
+
+  function seleccionarTipo(tipo) {
+    tipoEl.value = tipo;
+    $('chipIngreso').classList.toggle('active-ingreso', tipo === 'Ingreso');
+    $('chipEgreso').classList.toggle('active-egreso', tipo === 'Egreso');
+    $('chipTraspaso').classList.toggle('active-traspaso', tipo === 'Traspaso');
+    btnGuardar.className = 'btn-save ' + (tipo === 'Ingreso' ? 'mode-ingreso' : tipo === 'Egreso' ? 'mode-egreso' : 'mode-traspaso');
+    $('bloqueMedioNormal').classList.toggle('hidden', tipo === 'Traspaso');
+    $('bloqueTraspaso').classList.toggle('hidden', tipo !== 'Traspaso');
+    $('bloqueIngreso').classList.toggle('hidden', tipo !== 'Ingreso');
+    $('bloqueEgreso').classList.toggle('hidden', tipo !== 'Egreso');
+    $('bloqueOtro').classList.toggle('hidden', !(tipo === 'Ingreso' && origenEl.value === 'Otro'));
+  }
+  $('chipIngreso').addEventListener('click', () => seleccionarTipo('Ingreso'));
+  $('chipEgreso').addEventListener('click', () => seleccionarTipo('Egreso'));
+  $('chipTraspaso').addEventListener('click', () => seleccionarTipo('Traspaso'));
+  origenEl.addEventListener('change', () => seleccionarTipo(tipoEl.value));
+
+  $('chipWallet').addEventListener('click', () => { medioEl.value = 'Billetera digital'; $('chipWallet').classList.add('active-wallet'); $('chipCash').classList.remove('active-cash'); });
+  $('chipCash').addEventListener('click', () => { medioEl.value = 'Efectivo'; $('chipCash').classList.add('active-cash'); $('chipWallet').classList.remove('active-wallet'); });
+  $('dirToCash').addEventListener('click', () => { traspasoDirEl.value = 'wallet_to_cash'; $('dirToCash').classList.add('active-traspaso'); $('dirToWallet').classList.remove('active-traspaso'); });
+  $('dirToWallet').addEventListener('click', () => { traspasoDirEl.value = 'cash_to_wallet'; $('dirToWallet').classList.add('active-traspaso'); $('dirToCash').classList.remove('active-traspaso'); });
+
+  function renderRegla(mes) {
+    const regla = getReglaMes(mes);
+    ruleSlider.value = String(regla.save);
+    rulePctText.textContent = `${regla.save}%`;
+    ruleBadge.textContent = `${regla.save}/${regla.spend}`;
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.save) === regla.save));
+    const delMes = leerTx().filter(x => x.mes === mes);
+    const ing = delMes.filter(x => x.tipo === 'Ingreso').reduce((s, x) => s + Number(x.monto || 0), 0);
+    const egr = delMes.filter(x => x.tipo === 'Egreso').reduce((s, x) => s + Number(x.monto || 0), 0);
+    const metaSave = ing * (regla.save / 100), topeSpend = ing * (regla.spend / 100);
+    $('lblSave').textContent = `🛡️ ${regla.save}% Ahorro (${fmt(metaSave)})`;
+    $('lblSpend').textContent = `🔥 ${regla.spend}% Tope (${fmt(topeSpend)})`;
+    $('lblKpiSave').textContent = `🛡️ Meta ${regla.save}% ahorro`;
+    $('lblKpiSpend').textContent = `🔥 Tope ${regla.spend}% gasto`;
+    if (ing > 0) { const p = Math.min(100, (egr / ing) * 100); $('barSpend').style.width = p + '%'; $('barSave').style.width = Math.max(0, 100 - p) + '%'; }
+    else { $('barSave').style.width = regla.save + '%'; $('barSpend').style.width = regla.spend + '%'; }
+    return { ing, egr, metaSave, topeSpend };
+  }
+
+  ruleSlider.addEventListener('input', () => { const m = $('viewDetalle').classList.contains('hidden') ? mesEl.value : mesFiltroEl.value; setReglaMes(m, ruleSlider.value); renderRegla(m); if (!$('viewDetalle').classList.contains('hidden')) renderDetalle(); });
+  document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => { const m = $('viewDetalle').classList.contains('hidden') ? mesEl.value : mesFiltroEl.value; setReglaMes(m, b.dataset.save); renderRegla(m); if (!$('viewDetalle').classList.contains('hidden')) renderDetalle(); }));
+  mesEl.addEventListener('change', () => renderRegla(mesEl.value));
+
+  $('txForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const monto = parseFloat($('monto').value);
+    if (!Number.isFinite(monto) || monto <= 0) { mostrarMsg('⚠️ Ingresa un monto mayor a 0.', 'err'); return; }
+    const tipo = tipoEl.value, dir = traspasoDirEl.value;
+    const item = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      fecha: new Date().toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }),
+      mes: mesEl.value, tipo,
+      medio: tipo === 'Traspaso' ? (dir === 'wallet_to_cash' ? 'Billetera digital' : 'Efectivo') : medioEl.value,
+      traspasoDir: tipo === 'Traspaso' ? dir : '',
+      origenIngreso: origenEl.value, categoriaEgreso: catEl.value,
+      detalleOtro: otroEl.value.trim(), comercio: $('comercio').value.trim(), monto
+    };
+    const items = leerTx(); items.unshift(item); guardarTx(items);
+    mesFiltroEl.value = mesEl.value;
+    $('monto').value = ''; $('comercio').value = ''; otroEl.value = '';
+    mostrarMsg(tipo === 'Traspaso' ? `⇄ Traspaso guardado (${fmt(monto)}).` : `✅ Guardado en ${item.medio} (${fmt(monto)}).`, 'ok');
+    renderRegla(mesEl.value);
+  });
+
+  function calcularGlobales(items) {
+    let ingTotal = 0, egrTotal = 0, wallet = 0, cash = 0;
+    for (const x of items) {
+      const m = Number(x.monto || 0);
+      if (x.tipo === 'Ingreso') { ingTotal += m; if (x.medio === 'Billetera digital') wallet += m; else cash += m; }
+      else if (x.tipo === 'Egreso') { egrTotal += m; if (x.medio === 'Billetera digital') wallet -= m; else cash -= m; }
+      else if (x.tipo === 'Traspaso') { if (x.traspasoDir === 'cash_to_wallet') { cash -= m; wallet += m; } else { wallet -= m; cash += m; } }
+    }
+    return { total: ingTotal - egrTotal, ingTotal, egrTotal, wallet, cash };
+  }
+
+  function renderDetalle() {
+    const todos = leerTx(), g = calcularGlobales(todos);
+    $('totalDisponible').textContent = fmt(g.total);
+    $('totalResumenSub').textContent = `Ingresos totales: ${fmt(g.ingTotal)} • Egresos totales: ${fmt(g.egrTotal)}`;
+    $('saldoWallet').textContent = fmt(g.wallet); $('saldoCash').textContent = fmt(g.cash);
+    const mes = mesFiltroEl.value, { ing, egr, metaSave, topeSpend } = renderRegla(mes);
+    $('kpiIng').textContent = fmt(ing); $('kpiEgr').textContent = fmt(egr); $('kpiAhorro').textContent = fmt(metaSave); $('kpiTope').textContent = fmt(topeSpend);
+    const filtrados = todos.filter(x => x.mes === mes).filter(x => filtroActivo === 'Todos' ? true : (['Ingreso','Egreso','Traspaso'].includes(filtroActivo) ? x.tipo === filtroActivo : x.medio === filtroActivo));
+    if (!filtrados.length) { txListEl.innerHTML = '<div class="tx-sub" style="text-align:center;padding:16px 0;">Sin movimientos en este filtro.</div>'; return; }
+    txListEl.innerHTML = filtrados.map(x => {
+      if (x.tipo === 'Traspaso') {
+        const dirTxt = x.traspasoDir === 'cash_to_wallet' ? '💵 Efectivo → 📱 Billetera' : '📱 Billetera → 💵 Efectivo';
+        return `<div class="glass-card tx-item"><div><div class="tx-title">⇄ ${dirTxt}${x.comercio ? ' • ' + x.comercio : ''}</div><div class="tx-sub">No cuenta como ingreso ni egreso • ${x.fecha}</div></div><div class="tx-right"><span class="amt-tr">${fmt(x.monto)}</span><button type="button" class="btn-del" data-id="${x.id}">🗑️</button></div></div>`;
+      }
+      const origen = x.tipo === 'Ingreso' ? (x.origenIngreso === 'Otro' && x.detalleOtro ? `${x.origenIngreso} (${x.detalleOtro})` : x.origenIngreso) : x.categoriaEgreso;
+      return `<div class="glass-card tx-item"><div><div class="tx-title">${x.tipo === 'Ingreso' ? '💚' : '🧡'} ${origen}${x.comercio ? ' • ' + x.comercio : ''}</div><div class="tx-sub">${x.medio === 'Billetera digital' ? '📱' : '💵'} ${x.medio} • ${x.fecha}</div></div><div class="tx-right"><span class="${x.tipo === 'Ingreso' ? 'amt-in' : 'amt-out'}">${x.tipo === 'Ingreso' ? '+' : '-'}${fmt(x.monto)}</span><button type="button" class="btn-del" data-id="${x.id}">🗑️</button></div></div>`;
+    }).join('');
+  }
+
+  txListEl.addEventListener('click', (e) => { const btn = e.target.closest('.btn-del'); if (!btn) return; abrirConfirmacion('🗑️ Eliminar movimiento', '¿Seguro que deseas eliminar este movimiento?', () => { guardarTx(leerTx().filter(x => x.id !== btn.dataset.id)); renderDetalle(); }); });
+  $('btnClearMes').addEventListener('click', () => { const mes = mesFiltroEl.value; abrirConfirmacion(`🧹 Limpiar ${mes}`, `¿Borrar todos los movimientos de ${mes}?`, () => { guardarTx(leerTx().filter(x => x.mes !== mes)); renderDetalle(); }); });
+  mesFiltroEl.addEventListener('change', renderDetalle);
+  document.querySelectorAll('.pill').forEach(p => p.addEventListener('click', () => { document.querySelectorAll('.pill').forEach(x => x.classList.remove('active')); p.classList.add('active'); filtroActivo = p.dataset.filtro; renderDetalle(); }));
+
+  $('btnExport').addEventListener('click', () => {
+    const mes = mesFiltroEl.value, rows = leerTx().filter(x => x.mes === mes);
+    if (!rows.length) { abrirConfirmacion('📭 Sin datos', `No hay movimientos en ${mes} para exportar.`, cerrarConfirmacion); return; }
+    const headers = ['Fecha','Mes','Tipo','Medio / Dirección','Origen / Categoría','Detalle','Nota','Monto (S/)'];
+    const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const tableRows = rows.map(r => {
+      const isTr = r.tipo === 'Traspaso', isIn = r.tipo === 'Ingreso';
+      const bg = isTr ? '#e0f2fe' : (isIn ? '#dcfce7' : '#fee2e2');
+      const color = isTr ? '#0369a1' : (isIn ? '#15803d' : '#b91c1c');
+      const medio = isTr ? (r.traspasoDir === 'cash_to_wallet' ? 'Efectivo → Billetera' : 'Billetera → Efectivo') : r.medio;
+      const origen = isTr ? 'Traspaso interno' : (isIn ? r.origenIngreso : r.categoriaEgreso);
+      const montoFmt = isTr ? fmt(r.monto) : `${isIn ? '+' : '-'}${fmt(r.monto)}`;
+      return `<tr style="background:${bg};">` + [r.fecha, r.mes, r.tipo, medio, origen, r.detalleOtro, r.comercio, montoFmt].map((c, i) => `<td style="border:1px solid #cbd5e1;padding:6px 10px;${(i===2||i===7)?`color:${color};font-weight:700;text-align:${i===7?'right':'left'};`:''}">${esc(c)}</td>`).join('') + `</tr>`;
+    }).join('');
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"></head><body><table style="border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:11pt;"><thead><tr style="background:#0f172a;color:#fff;font-weight:700;">${headers.map(h => `<th style="border:1px solid #334155;padding:8px 10px;">${esc(h)}</th>`).join('')}</tr></thead><tbody>${tableRows}</tbody></table></body></html>`;
+    const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = `kova-flow-flex-${mes.toLowerCase()}.xls`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  let deferredPrompt = null;
+  const btnInstall = $('btnInstall');
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    btnInstall.classList.remove('hidden');
+  });
+  btnInstall.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    btnInstall.classList.add('hidden');
+  });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  }
+  seleccionarTipo('Ingreso');
+  renderRegla(mesActual);
+});
+</script>
+</body>
+</html>
